@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Campus Dash • Ithaca College</title>
+<style>
+@font-face{font-family:Outfit;src:url(FONT(outfit-latin-600-normal))}
+@font-face{font-family:Sprint;src:url(FONT(barlow-latin-900-italic))}
+@font-face{font-family:Heavy;src:url(FONT(barlow-latin-900-normal))}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+body{margin:0;overflow:hidden;background:#80ccfc;font:16px Outfit,Arial;color:#fff;--gold:#ffcd33;--ink:#0c2243;--pad:clamp(15px,2vw,34px)}
+#world,#hud,#tags,#finish,#modal{position:absolute;inset:0;overflow:hidden}
+#hud,#tags{pointer-events:none}
+[hidden]{display:none!important}
+svg{width:1.35em;height:1.35em;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+button,input{font:inherit;border:none;outline-offset:4px;color:inherit}
+button{cursor:pointer;pointer-events:auto;white-space:nowrap;transition:transform .15s,filter .15s}
+button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+button:active{transform:translateY(1px)}
+.flex,button{display:flex;align-items:center;justify-content:center;gap:9px}
+.glass{background:#0a2042eb;border:1px solid #ffffff47;box-shadow:0 3px 0 #0c1d3950,0 5px 16px #192c4930;border-radius:16px}
+.yellow{color:var(--ink);background:var(--gold);box-shadow:0 3px 0 #cf8914,0 5px 13px #0a172943;border:1px solid #ffe390}
+#brand{position:absolute;left:var(--pad);top:var(--pad);filter:drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 3px 3px #18326755);transform:skew(-4deg)}
+#brand b{display:block;font:clamp(32px,3.1vw,55px)/.92 Sprint;letter-spacing:-.045em;paint-order:stroke fill;-webkit-text-stroke:7px var(--ink)}
+#brand i{color:var(--gold);font-style:normal}
+#brand small{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 0;padding:3px 5px;border-radius:5px;background:var(--ink);letter-spacing:.24em;font:normal 13px Heavy;letter-spacing:.25em}
+#brand small:before,#brand small:after{content:'';background:var(--gold);flex:1;height:3px}
+#stats,#hint,#controls,#notice{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#stats{top:var(--pad);height:62px;gap:17px;padding:0 23px;font:30px Heavy;letter-spacing:-.03em;border-radius:20px}
+#stats svg{width:29px;height:29px}#time{min-width:60px;text-align:center}#points{min-width:20px}
+#stats em{width:2px;height:54%;background:#ffffff40}#stats .flex:last-child{color:var(--gold)}
+.star{fill:var(--gold);stroke:#ffed95;stroke-width:1.3;filter:drop-shadow(0 2px 0 #d98917)}
+#actions{position:absolute;top:var(--pad);right:var(--pad);gap:12px}
+#actions button{height:49px;border-radius:15px;font-size:17px;padding:0 18px}
+#actions #gear{width:50px;padding:0}
+#rank{position:absolute;right:var(--pad);bottom:var(--pad);width:224px;padding:12px 9px 9px}
+#rank button{justify-content:flex-start;background:none;padding:0 7px 9px;width:100%;color:#fff;font:17px Sprint;letter-spacing:.04em}
+#rank button svg:first-child{color:var(--gold);width:20px}
+#rank button svg:last-child{margin-left:auto;width:16px}#rank.fold button{padding-bottom:0}#rank.fold button svg:last-child{transform:rotate(180deg)}#rank.fold #rows{display:none}
+.row{display:flex;align-items:center;height:36px;padding:0 9px;gap:8px;font-size:15px;border-radius:9px}
+.row b{color:#b8c9dd;width:13px;font-weight:400;font-size:14px}
+.row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row strong{font:17px Heavy}.row .star{width:15px}
+.row.me{background:#365983}.me b,.me span{color:#ffdb57}
+.dot{display:inline-block;background:var(--c);border:2px solid #ffffffb3;border-radius:50%;width:14px;height:14px}
+#map{position:absolute;left:var(--pad);bottom:var(--pad);width:clamp(145px,14vw,215px);aspect-ratio:1;border-radius:50%;border:5px solid #112b4c;box-shadow:0 0 0 2px #ffffffd9,0 5px 18px #14264057}
+#controls{bottom:var(--pad);font-size:14px;padding:11px 17px;gap:17px;border-radius:14px;background:#0c2243dc}
+#controls span{display:flex;align-items:center;gap:3px}
+kbd{display:inline-block;font:13px Heavy;padding:4px 6px;border-radius:5px;min-width:22px;color:#122746;background:#fff;box-shadow:0 2px 0 #b7c4db;text-align:center}
+#controls svg,kbd:last-of-type{margin-right:5px}
+#hint{bottom:calc(var(--pad) + 67px);font:23px Sprint;letter-spacing:.005em;paint-order:stroke fill;-webkit-text-stroke:5px #0c2243;filter:drop-shadow(0 2px 1px #0b1b3e83)}
+#hint i{font-style:normal;color:var(--gold)}
+#notice{top:calc(var(--pad) + 76px);padding:9px 17px;color:var(--gold);font-size:17px}
+.tag{position:absolute;background:#0b2044de;padding:4px 9px 4px 7px;white-space:nowrap;font-size:13px;display:flex;align-items:center;gap:6px;border:1px solid #fff9;border-radius:10px;box-shadow:0 2px 5px #13202f40;transform:translate(-50%,-100%)}
+.tag:after{content:'';position:absolute;top:100%;left:calc(50% - 5px);border:5px solid transparent;border-top-color:#0b2044de}
+.tag .dot{width:11px;height:11px}
+#modal,#finish{background:#05163077;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.card{background:#102849;padding:25px;width:min(405px,95vw);box-shadow:0 7px 0 #091831,0 16px 65px #03132766;max-height:94dvh;overflow:auto;touch-action:pan-y}
+.card *{touch-action:pan-y}
+h2{margin:0;font:30px Sprint;text-transform:uppercase}
+.card p{color:#c3d4e6;line-height:1.52;margin:15px 0}
+.card .flex{justify-content:space-between}
+.card button{padding:10px 14px;border-radius:11px}
+.card label{display:block;margin:18px 0 8px}
+.card input{width:100%;background:#081b36;border:1px solid #56708c;padding:11px 12px;border-radius:10px;user-select:text;touch-action:auto}
+#swatches button{padding:0;border-radius:50%;width:30px;height:30px;border:2px solid #ffffff44;background:var(--c)}
+#swatches .selected{outline:3px solid var(--gold);outline-offset:2px}
+#close{background:#ffffff18;padding:7px}#sound{background:#27466d;width:100%;margin-top:24px}
+.wide{margin-top:16px;width:100%}#finish h2,#again{color:var(--gold);text-align:center}
+#finish .row{height:43px}#finalRows{margin-top:16px}
+#mobile{display:none}
+@media(max-width:1050px){#controls{gap:10px;padding:9px;font-size:12px}kbd{font-size:11px;min-width:18px;padding:3px 5px}#rank{width:185px}.row{padding:0 5px;gap:5px}#brand small{font-size:10px}}
+@media(max-width:870px){#controls #drag{display:none}#stats{height:46px;font-size:23px;padding:0 13px;gap:9px}#stats svg{width:21px}#time{min-width:45px}#actions button{height:41px;font-size:15px;padding:0 10px}#actions #gear{width:41px}#actions{gap:7px}}
+@media(pointer:coarse),(max-width:720px){
+ #mobile{display:block}#controls{display:none}
+ #stick,#jump{position:absolute;pointer-events:auto;bottom:26px;width:110px;height:110px;left:25px;border-radius:50%;background:#11264770;border:2px solid #ffffffb5}
+ #stick div{width:46px;height:46px;background:#fff;border-radius:50%;box-shadow:0 3px 0 #a3b1c1}
+ #jump{left:auto;right:26px;bottom:36px;width:80px;height:80px;font:18px Sprint;background:#0b2349c9}
+ #map{width:105px;bottom:auto;top:91px;border-width:3px}
+ #rank{top:80px;bottom:auto;width:158px;padding:7px}#rank button{font-size:13px;padding:0 2px 4px}.row{font-size:13px;height:26px}
+ #hint{bottom:30px;font-size:17px}
+ #brand b{font-size:24px;-webkit-text-stroke-width:5px}#brand small{font-size:8px}
+}
+@media(max-width:610px){
+ #brand b{font-size:20px}#brand small{font-size:7px}#actions #invite span{display:none}#actions button,#actions #gear{width:34px;height:36px;padding:3px;border-radius:11px}
+ #stats{top:70px;height:40px;font-size:20px}#map{top:71px;width:77px}#rank{top:71px;width:auto;max-width:145px}#rank button{font-size:11px;gap:3px}#rank button svg:first-child{display:none}
+ #notice{top:162px;font-size:14px}#hint{bottom:155px}#swatches button{width:25px;height:25px}
+}
+@media(max-height:580px){#hint{bottom:11px;font-size:16px}#controls{display:none}#map{width:87px}#rank{top:70px;bottom:auto}#mobile #stick{width:88px;height:88px;bottom:15px}#jump{bottom:15px;width:65px;height:65px}}
+@media(max-width:610px){
+ #rank{top:123px;max-width:143px}#rank.fold{top:73px}
+ #rank.fold button{font-size:0;gap:0}#rank.fold button svg:first-child{display:block}
+ #rank.fold button svg{width:19px;height:19px}
+ #stats{gap:6px;padding:0 10px}#stats .flex{gap:6px}
+}
+@media(max-width:380px){#map{width:65px}#stats{font-size:17px;padding:0 7px}#stats svg{width:16px}#stats #time{min-width:36px}}
+@media(max-height:680px) and (min-width:871px){#hint{bottom:82px;font-size:18px}}
+@media(max-height:610px) and (min-width:871px){#hint{display:none}}
+#map{cursor:pointer;pointer-events:auto}
+#openmap{position:absolute;bottom:calc(var(--pad) - 6px);left:calc(var(--pad) + clamp(72.5px,7vw,107.5px));translate:-50% 0;padding:5px 12px;font:14px Sprint;border-radius:9px;text-transform:uppercase}
+#credit{position:absolute;right:var(--pad);bottom:4px;background:#112446be;padding:1px 6px;border-radius:4px;color:white;font:10px Arial;text-decoration:none;pointer-events:auto}
+#atlas{position:absolute;inset:0;display:grid;place-items:center;background:#091d3ba6;backdrop-filter:blur(6px)}
+#atlas article{width:min(96vw,850px);padding:20px}
+#atlas header{display:flex;align-items:center;gap:6px;margin-bottom:15px}
+#atlas header h2{flex:1}#atlas header button,#places button{padding:8px 10px;border-radius:9px;background:#243e62}
+#bigmap{width:100%;height:100%;border-radius:13px;cursor:crosshair;object-fit:fill}
+#layout{display:grid;grid-template-columns:1fr 225px;height:min(62vh,540px);gap:12px;grid-template-rows:100%}
+#places{overflow-y:auto;touch-action:pan-y}
+#places button{width:100%;text-align:left;justify-content:start;touch-action:pan-y;margin-bottom:4px;font-size:15px}
+#places .sel{background:#ffcd33;color:#0b2445}
+#atlas footer{margin-top:15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#atlas small{color:#d9e5f6}#go{padding:12px 14px;border-radius:12px}#go:disabled{filter:saturate(.35)}
+@media(pointer:coarse),(max-width:720px){#openmap{display:none}#credit{right:5px;font-size:9px}}
+@media(max-width:640px){#atlas article{padding:12px}#atlas h2{font-size:16px}#atlas header button{font-size:12px;padding:7px}#layout{grid-template-columns:100%;grid-template-rows:60% 37%}#atlas footer{flex-direction:column}#places button{font-size:14px}#atlas small{font-size:11px}}
+@media(max-height:540px){#layout{height:54vh}#atlas article{padding:9px}#openmap{display:none}#atlas header{margin-bottom:6px}#atlas footer{margin-top:6px}}
+</style></head>
+<body>
+<svg style="position:absolute;width:0;height:0"><defs>
+<symbol id="star" viewBox="0 0 24 24"><path d="M11 2Q12 0 13 2L16 8 22 9Q24 9 22.5 11L18 15.5 19 22Q19.2 23 17.7 22.5L12 19 6.3 22.5Q4.8 23 5 22L6 15.5 1.5 11Q0 9 2 9L8 8Z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8.6"/><path d="M10 1.5h4M12 2v3m0 4v5l3 1M19 7l1.5-1.5"/></symbol>
+<symbol id="person" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 5 0 0114 0v2m3-14v6m-3-3h6"/></symbol>
+<symbol id="cog" viewBox="0 0 24 24"><path d="M9 4l1-2h4l1 2 2 1 2-.1 2 3.5L19.8 10v4l1.2 1.6-2 3.5-2-.1-2 1-1 2h-4l-1-2-2-1-2 .1-2-3.5L4.2 14v-4L3 8.4l2-3.5L7 5Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 01-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v6m-5 0h10"/></symbol>
+</defs></svg>
+<canvas id="world"></canvas><div id="tags"></div>
+<div id="hud">
+<div id="brand"><b>CAMPUS <i>DASH</i></b><small>ITHACA COLLEGE</small></div>
+<div id="stats" class="flex glass"><div class="flex"><svg><use href="#clock"/></svg><span id="time">1:30</span></div><em></em><div class="flex"><svg class="star"><use href="#star"/></svg><span id="points">0</span></div></div>
+<div id="actions" class="flex"><button class="yellow" id="invite" aria-label="Invite friends"><svg><use href="#person"/></svg><span>Invite</span></button><button id="gear" class="glass" aria-label="Settings"><svg><use href="#cog"/></svg></button></div>
+<div id="rank" class="glass"><button id="toggle"><svg><use href="#trophy"/></svg>STANDINGS<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div id="rows"></div></div>
+<canvas id="map" width="450" height="450"></canvas>
+<div id="controls" class="glass flex"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span><kbd>Shift</kbd> Sprint</span><span><kbd>Space</kbd> Jump</span><span id="drag"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg> Drag to look</span></div>
+<div id="mobile"><div class="flex" id="stick"><div></div></div><button id="jump">JUMP</button></div>
+<div id="hint">Collect the most <i>stars!</i></div><div id="notice" class="glass" hidden></div></div>
+<div id="finish" hidden><div class="card glass"><h2 id="winner"></h2><div id="finalRows"></div><p id="again"></p></div></div>
+<div id="modal" hidden><div class="card glass" role="dialog" aria-modal="true" aria-labelledby="title"><div class="flex"><h2 id="title">Settings</h2><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></div>
+<form id="settings"><label for="name">Runner name</label><input id="name" maxlength="14" autocomplete="off" placeholder="Runner"><label>Jacket color</label><div id="swatches" class="flex"></div><button id="sound" type="button"></button>
+<p>Grab the most stars in 90 seconds. Run over cyan arrows for a speed boost. Stars return after 16 seconds.</p>
+<p id="help">Move with WASD, sprint with Shift and jump with Space. Drag or use ← → to turn.</p>
+<button class="yellow wide">Save &amp; play</button></form>
+<div id="share"><p id="lobby"></p><div id="link"><input readonly aria-label="Game link" id="url"><button class="yellow wide" id="copy">Copy invite link</button></div><p id="friends"></p></div>
+</div></div>
+<button id="openmap" class="glass">Map · M</button><a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · USGS</a>
+<div id="atlas" hidden><article class="glass">
+<header><h2>Campus map</h2><button id="overview">All grounds</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="exitMap">Close</button></header>
+<div id="layout"><canvas id="bigmap" width="980" height="960"></canvas><div id="places"></div></div>
+<footer><small>North is up. The blue dot marks your location.<br>Drag to pan or choose a stop to travel.</small><button class="yellow" id="go">Travel</button></footer>
+</article></div>
+<script>/*code*/</script></body></html>

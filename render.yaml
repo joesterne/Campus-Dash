@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: ithaca-campus-dash
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix source install && npm --prefix source test && npm --prefix source run build
+    startCommand: node server.cjs
+    envVars:
+      - key: NODE_VERSION
+        value: "22.22.0"

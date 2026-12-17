@@ -1,0 +1,17 @@
+{
+  "name": "campus-dash",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node check.js",
+    "start": "node ../server.cjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "5.3.1",
+    "@fontsource/outfit": "5.3.1",
+    "esbuild": "0.28.2",
+    "three": "0.180.0",
+    "ws": "8.23.3"
+  }
+}
