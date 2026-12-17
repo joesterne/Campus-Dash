@@ -1,3 +1,4 @@
+import {town,centerDetails} from './city.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {buildings,trees,paths,bounds,grid,ground,inside,pool,lamps,colors,pads,stars,limit,boundary,blocked} from './game.js'
@@ -42,8 +43,8 @@ for(let i=0;i<29;i++){
  for(let j=-3;j<=3;j++){let q=new T.Mesh(ball,new T.MeshBasicMaterial({color:0xfff9ef,fog:false}));q.position.set(x+j*6,y+rand()*3,z+rand()*5);q.scale.set(13,rand()*3+2+(3-Math.abs(j))*1.5,13);clouds.add(q)}
 }
 let tex=document.createElement('canvas');tex.width=4096;tex.height=4096
-let ctx=tex.getContext('2d');ctx.scale(4096/1460,4096/2110);ctx.translate(600,860);paint(ctx)
-let land=new T.PlaneGeometry(1460,2110,292,422);land.rotateX(-Math.PI/2);land.translate(130,0,195)
+let ctx=tex.getContext('2d');ctx.scale(4096/5000,4096/7000);ctx.translate(2000,3000);paint(ctx)
+let land=new T.PlaneGeometry(5000,7000,500,700);land.rotateX(-Math.PI/2);land.translate(500,0,500)
 for(let i=0;i<grid.length;i++)land.attributes.position.setY(i,grid[i]/20)
 land.computeVertexNormals()
 let atlas=new T.CanvasTexture(tex);atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=8
@@ -55,13 +56,13 @@ function updateDetail(x,z){
  if(Math.abs(center.x-x)<24&&Math.abs(center.y-z)<24)return
  center.set(Math.round(x),Math.round(z))
  let c=patch.getContext('2d');c.setTransform(16,0,0,16,768-16*center.x,768-16*center.y)
- paint(c,false,true)
+ paint(c,false,true,center.x,center.y)
  detail.needsUpdate=true
 }
 surface.material.onBeforeCompile=s=>{
  s.uniforms.detail={value:detail};s.uniforms.mid={value:center}
  s.fragmentShader='uniform sampler2D detail;uniform vec2 mid;\n'+s.fragmentShader.replace('#include <map_fragment>',`
- vec2 point=vec2(vMapUv.x*1460.-600.,1250.-vMapUv.y*2110.)-mid;
+ vec2 point=vec2(vMapUv.x*5000.-2000.,4000.-vMapUv.y*7000.)-mid;
  vec4 wide=texture2D(map,vMapUv);
  vec4 fine=texture2D(detail,vec2(.5)+vec2(point.x,-point.y)/96.);
  diffuseColor*=mix(fine,wide,smoothstep(36.,47.,max(abs(point.x),abs(point.y))));
@@ -204,10 +205,12 @@ for(let [x,z] of pads){
  box(navy,x,y+.012,z,3,.11,3,0,rz,false,rx)
  for(let a of [-1,1]){box(0x0efffa,x+a*1.4,y+.09+a*1.4*rz,z,.13,.03,3,0,rz,false,rx);for(let i=-1;i<=1;i++)box(0x29ffeb,x+a*.5,y+.1+a*.5*rz-i*.85*rx,z+i*.85,1.25,.05,.31,-a*.5,rz,false,rx)}
 }
+centerDetails(box,inst,ball,pole,label)
+town(scene,inst,box,ball,pole,cube,rand)
 for(let [g,arr] of batches)for(let [i,all] of arr.entries()){
  let chunks=new Map()
  for(let item of all){
- let m=item[0].elements,id=Math.floor(m[12]/95)+100*Math.floor(m[14]/95)
+ let m=item[0].elements,id=Math.floor(m[12]/180)+100*Math.floor(m[14]/180)
  if(!chunks.has(id))chunks.set(id,[])
  chunks.get(id).push(item)
  }
@@ -308,15 +311,52 @@ export function runner(color){
  part(arm,rounded,gold,0,-.389,0,.23,.036,.3)
  part(arm,orb,skin,0,-.5,-.014,.108,.12,.117)
  }
+ const car=node(base),scoot=node(base),wheels=[]
+ const trim=0x17263c,glass=0x294561
+ function detail(parent,c,x,y,z,w,h,d){return part(parent,rounded,c,x,y,z,w,h,d)}
+ function wheel(parent,x,y,z,r,width){
+  let pivot=node(parent,x,y,z)
+  for(let [rad,thick,c] of [[1,1,0x141d2a],[.63,1.04,0xc5d4dc],[.33,1.08,trim]]){
+   let tire=part(pivot,pole,c,0,0,0,r*rad,width*thick,r*rad);tire.rotation.z=Math.PI/2
+  }
+  wheels.push([pivot,r])
+ }
+ detail(car,trim,0,.47,0,1.96,.36,4.04)
+ detail(car,coat,0,.8,0,2,.69,4.18)
+ detail(car,glass,0,1.28,.23,1.8,.78,2.49)
+ detail(car,coat,0,1.68,.2,1.84,.15,2.4)
+ detail(car,trim,0,.67,2.08,1.87,.28,.1)
+ detail(car,0xffcd41,0,.68,2.14,.54,.2,.04)
+ detail(car,coat,0,1.2,1.48,1.86,.11,.27)
+ detail(car,gold,0,1.762,.18,.24,.02,2.16)
+ detail(car,gold,0,1.15,-1.46,.24,.027,.92)
+ for(let s of [-1,1]){
+  detail(car,0xff352e,s*.69,.88,2.05,.45,.23,.13)
+  detail(car,0xfffacc,s*.68,.85,-2.06,.45,.26,.12)
+  detail(car,coat,s*.91,1.31,.02,.075,.68,.13)
+  detail(car,coat,s*1.02,1.23,-.81,.23,.14,.2)
+  for(let j of [-1,1])wheel(car,s*.93,.37,j*1.31,.39,.26)
+ }
+ detail(scoot,coat,0,.22,0,.47,.17,1.38)
+ detail(scoot,trim,0,.8,-.55,.092,1.22,.1)
+ detail(scoot,coat,0,1.39,-.55,1.02,.09,.11)
+ detail(scoot,gold,0,.33,.63,.38,.17,.22)
+ for(let s of [-1,1])wheel(scoot,0,.18,s*.68,.2,.136)
  let sh=shadow(0,0,1.48,1),cycle=0
  return {base,color,remove(){scene.remove(base,sh)},update(p,dt,t){
  let k=Math.min(1,p.speed*.19),jump=p.y>.01&&Math.abs(p.vy)>.01
  cycle+=dt*(6+p.speed*1.02)
+ car.visible=p.ride===1;scoot.visible=p.ride===2;body.visible=!car.visible
+ let slope=p.ride?Math.atan((ground(p.x+Math.sin(p.angle),p.z+Math.cos(p.angle))-ground(p.x-Math.sin(p.angle),p.z-Math.cos(p.angle)))/2):0
+ car.rotation.x=scoot.rotation.x=-slope
+ for(let [w,r] of wheels)w.rotation.x-=dt*(p.drive||0)/r
+ sh.scale.set(car.visible?3:1.48,car.visible?5:1,1);sh.rotation.order='YXZ';sh.rotation.y=p.angle;sh.rotation.x=-Math.PI/2-slope
  let floor=ground(p.x,p.z);base.position.set(p.x,floor+.056+p.y,p.z)
  sh.position.set(p.x,floor+(inside(p.x,p.z,pool)?.38:.082),p.z)
  base.rotation.y+=Math.atan2(Math.sin(p.angle-base.rotation.y),Math.cos(p.angle-base.rotation.y))*Math.min(1,dt*17)
  body.position.y=jump?0:k*.104*Math.abs(Math.sin(cycle))+.01*Math.sin(t*3);body.rotation.x=-k*.12
  legs.forEach((l,i)=>{let a=i?1:-1;l.rotation.x=jump?a*.55:a*k*.79*Math.sin(cycle);arms[i].rotation.x=jump?-a*1.2:-l.rotation.x+.11;arms[i].rotation.z=a*(.13+(jump?.97:0))})
+ if(scoot.visible){body.position.y=.28;body.rotation.x=-slope;legs.forEach(l=>l.rotation.x=0);arms.forEach(a=>a.rotation.x=1.52)}
  head.rotation.z=Math.sin(t*2)*.027
  }}
 }

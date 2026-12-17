@@ -112,6 +112,14 @@ h2{margin:0;font:30px Sprint;text-transform:uppercase}
 @media(pointer:coarse),(max-width:720px){#openmap{display:none}#credit{right:5px;font-size:9px}}
 @media(max-width:640px){#atlas article{padding:12px}#atlas h2{font-size:16px}#atlas header button{font-size:12px;padding:7px}#layout{grid-template-columns:100%;grid-template-rows:60% 37%}#atlas footer{flex-direction:column}#places button{font-size:14px}#atlas small{font-size:11px}}
 @media(max-height:540px){#layout{height:54vh}#atlas article{padding:9px}#openmap{display:none}#atlas header{margin-bottom:6px}#atlas footer{margin-top:6px}}
+
+#fleet{position:absolute;top:calc(var(--pad) + 65px);right:var(--pad);display:flex;gap:7px}
+#fleet button{border-radius:10px;padding:9px 13px;font-size:14px}
+#drive,#road{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--pad);padding:11px 16px;white-space:nowrap;font-size:14px}
+#road{bottom:calc(var(--pad) + 54px);color:var(--gold)}
+@media(max-width:960px){#drive{display:none}#road{bottom:12px}}
+@media(pointer:coarse),(max-width:720px){#fleet{top:auto;bottom:11px;right:50%;transform:translateX(50%)}#fleet button{font-size:12px;padding:6px 8px}#drive{display:none}#road{bottom:145px;padding:6px;font-size:12px}}
+@media(max-height:540px){#fleet{top:auto;bottom:8px}#road{bottom:50px}}
 </style></head>
 <body>
 <svg style="position:absolute;width:0;height:0"><defs>
@@ -128,20 +136,23 @@ h2{margin:0;font:30px Sprint;text-transform:uppercase}
 <div id="actions" class="flex"><button class="yellow" id="invite" aria-label="Invite friends"><svg><use href="#person"/></svg><span>Invite</span></button><button id="gear" class="glass" aria-label="Settings"><svg><use href="#cog"/></svg></button></div>
 <div id="rank" class="glass"><button id="toggle"><svg><use href="#trophy"/></svg>STANDINGS<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div id="rows"></div></div>
 <canvas id="map" width="450" height="450"></canvas>
+<div id="fleet"><button id="ride" class="glass">V · Car</button><button class="glass" id="mode">Free roam</button></div>
+<div class="glass" id="drive" hidden>W / S &nbsp; Accelerate / reverse &nbsp; · &nbsp; A / D &nbsp; Steer &nbsp; · &nbsp; Space &nbsp; Brake</div>
+<div class="glass" id="road" hidden></div>
 <div id="controls" class="glass flex"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span><kbd>Shift</kbd> Sprint</span><span><kbd>Space</kbd> Jump</span><span id="drag"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg> Drag to look</span></div>
 <div id="mobile"><div class="flex" id="stick"><div></div></div><button id="jump">JUMP</button></div>
 <div id="hint">Collect the most <i>stars!</i></div><div id="notice" class="glass" hidden></div></div>
 <div id="finish" hidden><div class="card glass"><h2 id="winner"></h2><div id="finalRows"></div><p id="again"></p></div></div>
 <div id="modal" hidden><div class="card glass" role="dialog" aria-modal="true" aria-labelledby="title"><div class="flex"><h2 id="title">Settings</h2><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></div>
 <form id="settings"><label for="name">Runner name</label><input id="name" maxlength="14" autocomplete="off" placeholder="Runner"><label>Jacket color</label><div id="swatches" class="flex"></div><button id="sound" type="button"></button>
-<p>Grab the most stars in 90 seconds. Run over cyan arrows for a speed boost. Stars return after 16 seconds.</p>
+<p>Switch between walking, driving and riding a scooter with V. Choose Free roam to explore without a timer. Grab the most stars in 90 seconds. Run over cyan arrows for a speed boost. Stars return after 16 seconds.</p>
 <p id="help">Move with WASD, sprint with Shift and jump with Space. Drag or use ← → to turn.</p>
 <button class="yellow wide">Save &amp; play</button></form>
 <div id="share"><p id="lobby"></p><div id="link"><input readonly aria-label="Game link" id="url"><button class="yellow wide" id="copy">Copy invite link</button></div><p id="friends"></p></div>
 </div></div>
 <button id="openmap" class="glass">Map · M</button><a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · USGS</a>
 <div id="atlas" hidden><article class="glass">
-<header><h2>Campus map</h2><button id="overview">All grounds</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="exitMap">Close</button></header>
+<header><h2>Ithaca map</h2><button id="overview">All grounds</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="exitMap">Close</button></header>
 <div id="layout"><canvas id="bigmap" width="980" height="960"></canvas><div id="places"></div></div>
 <footer><small>North is up. The blue dot marks your location.<br>Drag to pan or choose a stop to travel.</small><button class="yellow" id="go">Travel</button></footer>
 </article></div>

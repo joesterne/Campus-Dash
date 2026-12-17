@@ -22,7 +22,7 @@ wss.on('connection',ws=>{
  ws.on('message',data=>{
  let m;try{m=JSON.parse(data)}catch{return}
  if(!m)return
- if(Number.isInteger(m.travel)){travel(p,m.travel)}else if(m.profile){
+ if(m.action)sim.option(p,m);else if(Number.isInteger(m.travel)){travel(p,m.travel)}else if(m.profile){
  if(typeof m.name==='string')p.name=m.name.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,14)||'Runner '+num
  if(Number.isInteger(m.color)&&m.color>=0&&m.color<8)p.color=m.color
  }else if(Number.isFinite(m.x)&&Number.isFinite(m.z)){

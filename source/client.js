@@ -1,5 +1,5 @@
 import {T,scene,render,camera,size,animate,clearView,runner,burst} from './world.js'
-import {game,buildings,paths,pool,pads,ground,bounds,blocked,heading,travel,destinations,colors,stars,limit,move} from './game.js'
+import {game,buildings,paths,pool,pads,ground,blocks,street,bounds,blocked,heading,travel,destinations,colors,stars,limit,move} from './game.js'
 import {paint} from './surface.js'
 const $=s=>document.getElementById(s),keys=new Set(),avatars=new Map()
 const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<721
@@ -18,15 +18,23 @@ function notice(s,ms=1700){$('notice').textContent=s;$('notice').hidden=false;no
 const dot=p=>'<i class="dot" style="--c:'+colors[p.color]+'"></i>'
 function safe(s){let el=document.createElement('div');el.textContent=s;return el.innerHTML}
 function standings(){
- let ps=state.players.slice().sort((a,b)=>b.score-a.score||Number(!!a.bot)-Number(!!b.bot)||a.id.localeCompare(b.id))
+ let ps=state.players.filter(p=>!p.roam).sort((a,b)=>b.score-a.score||Number(!!a.bot)-Number(!!b.bot)||a.id.localeCompare(b.id))
  let rows=ps.map((p,i)=>'<div class="row '+(p.id===id?'me':'')+'"><b>'+(i+1)+'</b>'+dot(p)+'<span>'+safe(p.id===id?'You':p.name)+'</span><strong>'+p.score+'</strong><svg class="star"><use href="#star"/></svg></div>').join('')
  if(rows!==lastRows){$('rows').innerHTML=rows;lastRows=rows}
  let t=state.phase==='results'?0:Math.ceil(state.timer)
  $('time').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
  $('time').style.color=t<=10?'#ff947d':'white'
- $('points').textContent=me.score;$('hint').hidden=state.phase!=='ready'
- $('finish').hidden=state.phase!=='results'
- if(state.phase==='results'){$('atlas').hidden=true;
+ $('points').textContent=me.score;$('hint').hidden=state.phase!=='ready'||me.roam||me.ride
+ $('stats').hidden=$('rank').hidden=me.roam
+ $('ride').textContent=['V · Car','V · Scooter','V · Walk'][me.ride]
+ $('mode').textContent=me.roam?'Join race':'Free roam'
+ $('jump').textContent=me.ride?'BRAKE':'JUMP'
+ $('controls').hidden=!!me.ride
+ $('drive').hidden=!me.ride
+ $('road').hidden=!me.ride&&!me.roam
+ $('road').textContent=(me.ride?Math.round(Math.abs(me.drive)*2.237)+' mph   ·   ':'')+(street(me.x,me.z)||(me.z<-1680?'Downtown Ithaca':'South Hill'))
+ $('finish').hidden=me.roam||state.phase!=='results'
+ if(!me.roam&&state.phase==='results'){$('atlas').hidden=true;
  $('finalRows').innerHTML=rows
  $('winner').textContent=ps[0].score===ps[1]?.score?'Tie game!':ps[0].id===id?'You win!':ps[0].name+' wins!'
  $('again').textContent='Next round in '+Math.ceil(state.timer)+'s'
@@ -34,11 +42,12 @@ function standings(){
 }
 function receive(data){
  const reset=state?.round!==data.round||!me,old=me
- if(reset){yaw=heading;pitch=0;keys.clear();jump=false}
+ if(reset&&!old?.roam){yaw=heading;pitch=0;keys.clear();jump=false}
  if(data.phase==='results'&&state?.phase!=='results')[523,659,784,1046].forEach((n,i)=>tone(n,.38,i*.12))
  state=data;me=state.players.find(p=>p.id===id)
  if(!me)return
- if(!reset&&old&&me.trip!==old.trip&&me.trip){yaw=destinations[me.to][3];pitch=me.to===4?-.16:0;notice(destinations[me.to][0]);stop()}
+ if(!reset&&old&&me.trip!==old.trip&&me.trip){yaw=destinations[me.to][3];pitch=destinations[me.to][0]==="The Towers"?-.16:0;notice(destinations[me.to][0])}
+ if(old&&me.ride!==old.ride){yaw=me.angle;pitch=0;notice(['On foot','Car','Scooter'][me.ride])}
  if(old&&!old.boost&&me.boost){notice('⚡ SPEED BOOST',1450);tone(330);tone(660,.25,.072)}
  gone=new Set(data.gone)
  for(let [pid,i] of data.events){
@@ -71,6 +80,14 @@ function connect(){
  notice('Reconnecting…',5000);setTimeout(connect,1800)}
 }
 if(solo)offline();else connect()
+function option(action){
+ if(!me)return
+ stop()
+ if(solo)sim.option(self,{action})
+ else if(online)ws.send(JSON.stringify({action}))
+}
+$('ride').onclick=()=>{option('ride');$('ride').blur()}
+$('mode').onclick=()=>{option('roam');$('mode').blur()}
 function stop(){keys.clear();drag=null;stick=null;joy=[0,0];jump=false;$('stick').firstChild.style.transform=''}
 function dismiss(){$('modal').hidden=true;document.activeElement.blur()}
 function soundLabel(){$('sound').textContent='Sound effects  ·  '+(muted?'Off':'On')}
@@ -102,7 +119,7 @@ window.addEventListener('keydown',e=>{
  if(!$('modal').hidden||e.metaKey||e.ctrlKey||e.altKey)return
  unlock()
  if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()
- if(e.code==='Space'&&!e.repeat)jump=true
+ if(e.code==='KeyV'&&!e.repeat)option('ride');if(e.code==='Space'&&!e.repeat)jump=true
  keys.add(e.code)
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
@@ -122,15 +139,15 @@ $('stick').onlostpointercapture=()=>{stick=null;joy=[0,0];$('stick').firstChild.
 $('jump').onpointerdown=()=>jump=true
 const map=$('map').getContext('2d')
 const chart=document.createElement('canvas')
-chart.width=2190;chart.height=3165
-const pen=chart.getContext('2d');pen.scale(1.5,1.5);pen.translate(600,860);paint(pen,true)
+chart.width=3000;chart.height=4200
+const pen=chart.getContext('2d');pen.scale(.6,.6);pen.translate(2000,3000);paint(pen,true)
 function mini(){
  let p=avatars.get(id).pos
  map.setTransform(1,0,0,1,0,0);map.fillStyle='#588754';map.fillRect(0,0,450,450)
  map.translate(225,225);map.rotate(yaw);map.scale(3.4,3.4);map.translate(-p.x,-p.z)
  function rect([x,z,w,d],c){map.fillStyle=c;map.fillRect(x-w/2,z-d/2,w,d)}
  function circle(x,z,r,c){map.beginPath();map.arc(x,z,r,0,6.284);map.fillStyle=c;map.fill()}
- map.drawImage(chart,-600,-860,1460,2110)
+ map.drawImage(chart,-2000,-3000,5000,7000)
  stars.forEach(([x,z],i)=>{if(!gone.has(i)&&Math.abs(x-p.x)<75&&Math.abs(z-p.z)<75){circle(x,z,1.56,'#bf7e1c');circle(x,z,1.14,'#ffdc19')}})
  for(let [pid,a] of avatars)if(pid!==id){circle(a.pos.x,a.pos.z,1.97,'white');circle(a.pos.x,a.pos.z,1.58,colors[a.obj.color])}
  map.setTransform(1,0,0,1,225,225)
@@ -147,7 +164,12 @@ function frame(now){
  yaw+=dt*2.55*(pressed('ArrowLeft')-pressed('ArrowRight')+pressed('KeyQ')-pressed('KeyE'))
  let dx=pressed('KeyD')-pressed('KeyA')+joy[0],dz=pressed('KeyS')+pressed('ArrowDown')-pressed('KeyW')-pressed('ArrowUp')+joy[1]
  let sin=Math.sin(yaw),cos=Math.cos(yaw),c={x:dx*cos+dz*sin,z:dz*cos-dx*sin,run:!!(pressed('ShiftLeft')||pressed('ShiftRight')||Math.hypot(...joy)>.92),jump}
- if(jump&&!me.y)tone(375,.17,0,'triangle')
+ if(me.ride){
+ c.x=dx+pressed('ArrowRight')-pressed('ArrowLeft');c.z=dz;c.jump=jump||keys.has('Space')
+ if(!drag)yaw+=Math.atan2(Math.sin(me.angle-yaw),Math.cos(me.angle-yaw))*Math.min(1,dt*9)
+ sin=Math.sin(yaw);cos=Math.cos(yaw)
+ }
+ if(jump&&!me.ride&&!me.y)tone(375,.17,0,'triangle')
  if(solo){
  acc+=dt;self.ctl={...c,jump:c.jump||self.ctl.jump}
  while(acc>=1/60){sim.tick(1/60);acc-=1/60}
@@ -160,13 +182,13 @@ function frame(now){
  jump=false
  for(let p of state.players){
  let a=avatars.get(p.id),q=a.pos,k=1-Math.exp(-dt*(p.id===id?18:12))
- if(!solo&&p.id===id&&state.phase==='play'&&online)move(q,c,dt)
+ if(!solo&&p.id===id&&(state.phase==='play'||p.roam)&&online)move(q,c,dt)
  for(let key of ['x','z','y'])q[key]+=(p[key]-q[key])*k
- q.vy=p.vy;q.angle=p.angle;q.boost=p.boost;q.speed=p.speed
+ q.ride=p.ride;q.drive=p.drive;q.vy=p.vy;q.angle=p.angle;q.boost=p.boost;q.speed=p.speed
  a.obj.update(q,dt,t)
  }
  let p=avatars.get(id).pos
- let reach=6.48*Math.cos(pitch),height=3.54+6.48*Math.sin(pitch)
+ let reach=(me.ride?9:6.48)*Math.cos(pitch),height=(me.ride?4.9:3.54)+6.48*Math.sin(pitch)
  let factor=1
  for(let j=1;j<=26;j++){
  let x=p.x+sin*reach*j/26,z=p.z+cos*reach*j/26
@@ -192,7 +214,7 @@ function frame(now){
 requestAnimationFrame(frame)
 const sheet=$('bigmap'),brush=sheet.getContext('2d')
 let pan=null,panMoved=false
-const names=buildings.filter(b=>b[1]).map(([p,n])=>{
+const names=buildings.concat(blocks).filter(b=>b[1]).map(([p,n])=>{
  let [x,z,u,v]=bounds(p)
  return [(x+u)/2,(z+v)/2,n.replace('Center for Public Safety and General Services','Public Safety').replace('Circle Apartments Community Building 30','Community Building')]
 })
@@ -203,14 +225,14 @@ function drawMap(){
  if(sheet.width!==Math.round(sheet.height*ratio))sheet.width=Math.round(sheet.height*ratio)
  const w=sheet.width,h=sheet.height
  brush.fillStyle='#588354';brush.fillRect(0,0,w,h)
- brush.drawImage(chart,...project(-600,-860),1460*zoom,2110*zoom)
+ brush.drawImage(chart,...project(-2000,-3000),5000*zoom,7000*zoom)
  brush.textAlign='center';brush.textBaseline='middle'
  if(zoom>=1.3){
  let taken=destinations.map(([,x,z])=>[...project(x,z),26])
  brush.font='21px Outfit';brush.lineJoin='round'
  for(let [x,z,name] of names){
  let [a,b]=project(x,z),w=brush.measureText(name).width/2
- if(taken.some(([u,v,r])=>Math.abs(v-b)<34&&Math.abs(a-u)<r+w+5))continue
+ if(a<0||a>sheet.width||b<0||b>h)continue; if(taken.some(([u,v,r])=>Math.abs(v-b)<34&&Math.abs(a-u)<r+w+5))continue
  taken.push([a,b,w]);brush.lineWidth=6;brush.strokeStyle='#273952e6';brush.fillStyle='white';brush.strokeText(name,a,b);brush.fillText(name,a,b)
  }}
  destinations.forEach(([name,x,z],i)=>{
@@ -226,7 +248,7 @@ function drawMap(){
  brush.fillStyle='#122844';brush.fillRect(22,h-28,len*zoom,6)
  brush.font='bold 21px Outfit';brush.strokeStyle='#fff';brush.lineWidth=4
  brush.strokeText(len+' m',22+len*zoom/2,h-44);brush.fillText(len+' m',22+len*zoom/2,h-44)
- let c=me.cool>0&&state.phase==='play'
+ let c=!me.roam&&me.cool>0&&state.phase==='play'
  $('go').disabled=!!c
  $('go').textContent=c?'Travel in '+Math.ceil(me.cool)+'s':'Go to '+destinations[selected][0]
 }
@@ -242,8 +264,8 @@ destinations.forEach(([n],i)=>{
  b.onclick=()=>focusPlace(i);$('places').append(b)
 })
 $('go').onclick=()=>{if(solo)travel(self,selected);else if(online)ws.send(JSON.stringify({travel:selected}));toggleMap()}
-$('overview').onclick=()=>{view=[100,175];zoom=Math.min(.44,sheet.width/1480);drawMap()}
-function changeZoom(k){zoom=limit(zoom*k,.22,7);drawMap()}
+$('overview').onclick=()=>{view=[500,500];zoom=Math.min(.135,sheet.width/5100);drawMap()}
+function changeZoom(k){zoom=limit(zoom*k,.065,7);drawMap()}
 $('in').onclick=()=>changeZoom(1.5);$('out').onclick=()=>changeZoom(1/1.5)
 sheet.onwheel=e=>{e.preventDefault();changeZoom(e.deltaY<0?1.15:1/1.15)}
 sheet.onpointerdown=e=>{panMoved=false;pan=[e.clientX,e.clientY,...view];sheet.setPointerCapture(e.pointerId)}
@@ -251,7 +273,7 @@ sheet.onpointermove=e=>{
  if(!pan)return
  let dx=e.clientX-pan[0],dy=e.clientY-pan[1],k=sheet.height/sheet.clientHeight/zoom
  if(Math.hypot(dx,dy)>4)panMoved=true
- if(panMoved)view=[limit(pan[2]-dx*k,-595,850),limit(pan[3]-dy*k,-850,1240)]
+ if(panMoved)view=[limit(pan[2]-dx*k,-1990,2990),limit(pan[3]-dy*k,-2990,3990)]
 }
 sheet.onlostpointercapture=()=>pan=null
 sheet.onclick=e=>{
@@ -262,7 +284,7 @@ sheet.onclick=e=>{
  if(nearest>52)return;focusPlace(index);$('places').children[index].scrollIntoView({block:'nearest'})
 }
 function toggleMap(){
- if(!me||state.phase==='results')return
+ if(!me||!me.roam&&state.phase==='results')return
  stop();$('atlas').hidden=!$('atlas').hidden
  if(!$('atlas').hidden){
  let rank=destinations.map(([,x,z],i)=>[Math.hypot(x-me.x,z-me.z),i]).sort((a,b)=>a[0]-b[0])

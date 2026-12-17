@@ -14,8 +14,11 @@ This is a local server with one shared game. Anyone who can reach the port can p
 SOLO
 Open Campus Dash.html directly in your browser to race the computer runners offline.
 
-CAMPUS MAP
-Press M or tap the minimap to see the campus. Drag to pan and use the plus and minus buttons to zoom. All grounds fits the whole map. The blue dot is you. Choose one of 15 destinations and press Go to travel. During a round, you can travel once every 10 seconds. The clock continues with the map open.
+ITHACA MAP
+Press M or tap the minimap to see the campus. Drag to pan and use the plus and minus buttons to zoom. All grounds fits the whole map. The blue dot is you. Choose one of 25 destinations and press Go to travel. During a round, you can travel once every 10 seconds. The clock continues with the map open.
+
+VEHICLES AND FREE ROAM
+Press V or tap the vehicle button to cycle between a car, scooter and walking. W and S accelerate and reverse, A and D steer, Space brakes, and Shift increases road speed. On a phone use the stick. Cars need clearance. Choose Free roam to explore without scoring or returning to campus after a race. Switching modes resets your score.
 
 CONTROLS
 W A S D to move. Shift to sprint. Space to jump.
@@ -28,7 +31,7 @@ CAMPUS DATA
 Map data © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0.
 https://www.openstreetmap.org/copyright
 https://opendatacommons.org/licenses/odbl/1-0/
-The derived campus database in source/grounds.json is distributed under ODbL 1.0 in Campus Dash.zip. Coordinates use a local east/south grid in meters relative to 42.4215° N, 76.4975° W. Each terrain sample is 5 m apart, starting at (-600,-860) with 293 columns. Values are twentieths of a meter relative to 280 m.
+The derived campus database in source/grounds.json, streets.json, blocks*.json and grades*.json is distributed under ODbL 1.0 in Campus Dash.zip. Coordinates use a local east/south grid in meters relative to 42.4215° N, 76.4975° W. The playable elevation grid in grades0.json through grades2.json uses 10 m spacing, starting at (-2000,-3000) with 501 columns. The original campus data retains a finer grid. Values are twentieths of a meter relative to 280 m.
 USGS 3D Elevation Program (3DEP) bare-earth elevation, resampled and smoothed for this game.
 https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer
 

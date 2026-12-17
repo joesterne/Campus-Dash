@@ -31,3 +31,25 @@ for(let j=1;j<=8;j++){
  assert.equal(g.state().players.length,0)
 }
 console.log('Star placement, travel and rounds with 1–8 players passed.')
+
+const city=game(),driver=city.join('a','Driver'),other=city.join('b','Runner')
+city.option(driver,{action:'roam'})
+city.option(driver,{action:'ride'})
+travel(driver,destinations.findIndex(d=>d[0]==='South Aurora St'))
+let z0=driver.z
+driver.ctl={x:0,z:-1}
+for(let i=0;i<65;i++)city.tick(1/30)
+assert(driver.drive>19 && driver.z<z0-15)
+driver.ctl={x:0,z:0}
+for(let i=0;i<100;i++)city.tick(1/30)
+assert.equal(driver.drive,0)
+city.option(driver,{action:'ride'})
+assert.equal(driver.ride,2)
+other.ctl.z=-1
+let z1=driver.z
+for(let i=0;i<3010;i++)city.tick(1/30)
+assert.equal(driver.z,z1)
+assert.equal(city.state().round,2)
+city.option(driver,{action:'ride'})
+assert.equal(driver.ride,0)
+console.log('Vehicle acceleration, stopping, switching and persistent free roam passed.')

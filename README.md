@@ -4,7 +4,13 @@ Random thing I made
 
 [Deploy on Render](https://dashboard.render.com/blueprints)
 
-Race across South Hill collecting stars in a 90-second round. This unofficial 3D browser game supports up to eight players in one shared room.
+Race across South Hill and downtown Ithaca collecting stars in a 90-second round, or choose Free roam for an untimed trip. This unofficial 3D browser game supports up to eight players in one shared room.
+
+## Explore Ithaca
+
+Press **M** or tap the minimap to jump to the Commons, South Aurora Street, Danby Road, the South Hill Recreation Way, East King Road and other destinations. The game covers a roughly 5 by 7 km area using mapped roads and buildings with stylized scenery.
+
+Press **V** or tap the vehicle button to cycle between a car, a kick scooter and walking. Use **W/S** for throttle and reverse, **A/D** to steer, **Space** to brake and **Shift** for extra speed on roads. On touchscreens use the stick and brake button. The speedometer shows the current street. Free roam shares the multiplayer world and keeps your location across rounds. Joining or leaving the race resets your points.
 
 ## Run locally
 
